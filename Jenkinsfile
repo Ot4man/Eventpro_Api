@@ -1,3 +1,4 @@
+
 pipeline {
     agent {
         label 'eventpro-windows-java17'
@@ -35,21 +36,50 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube-EventPro') {
+                    bat '''
+                        set "PATH=%JAVA_HOME%\\bin;%PATH%"
+
+                        .\\mvnw.cmd sonar:sonar ^
+                            -Dsonar.projectKey=eventpro-api ^
+                            -Dsonar.projectName="EventPro API" ^
+                            -Dsonar.sources=src/main/java ^
+                            -Dsonar.tests=src/test/java ^
+                            -Dsonar.java.binaries=target/classes ^
+                            -Dsonar.java.test.binaries=target/test-classes ^
+                            -Dsonar.junit.reportPaths=target/surefire-reports ^
+                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+                    '''
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
         stage('Archive JaCoCo Reports') {
             steps {
                 archiveArtifacts artifacts: 'target/site/jacoco/**',
-                                 allowEmptyArchive: false
+                        allowEmptyArchive: false
             }
         }
+
         stage('Publish JaCoCo Report') {
             steps {
                 publishHTML(target: [
-                    reportDir: 'target/site/jacoco',
-                    reportFiles: 'index.html',
-                    reportName: 'JaCoCo Coverage Report',
-                    keepAll: true,
-                    alwaysLinkToLastBuild: true,
-                    allowMissing: false
+                        reportDir: 'target/site/jacoco',
+                        reportFiles: 'index.html',
+                        reportName: 'JaCoCo Coverage Report',
+                        keepAll: true,
+                        alwaysLinkToLastBuild: true,
+                        allowMissing: false
                 ])
             }
         }
