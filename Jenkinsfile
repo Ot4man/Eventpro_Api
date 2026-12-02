@@ -43,6 +43,7 @@ pipeline {
                         set "PATH=%JAVA_HOME%\\bin;%PATH%"
 
                         .\\mvnw.cmd org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar ^
+                            -Dsonar.host.url=http://localhost:9000 ^
                             -Dsonar.projectKey=eventpro-api ^
                             -Dsonar.projectName="EventPro API" ^
                             -Dsonar.sources=src/main/java ^
