@@ -212,7 +212,7 @@ public class ReservationService {
             );
         }
 
-        return reservationMapper.toResponse(reservations);
+        return reservations.stream().map(reservationMapper::toResponse).toList();
     }
 
     @Transactional
