@@ -42,7 +42,7 @@ pipeline {
                     bat '''
                         set "PATH=%JAVA_HOME%\\bin;%PATH%"
 
-                        .\\mvnw.cmd sonar:sonar ^
+                        .\\mvnw.cmd org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar ^
                             -Dsonar.projectKey=eventpro-api ^
                             -Dsonar.projectName="EventPro API" ^
                             -Dsonar.sources=src/main/java ^
